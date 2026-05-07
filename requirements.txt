@@ -1,0 +1,54 @@
+# Core RAG
+langchain
+langchain-community
+langchain-core
+langchain-text-splitters
+
+# Vector stores & search
+faiss-cpu
+rank_bm25
+
+# Embeddings & models
+sentence-transformers
+huggingface_hub
+
+# PDF extraction
+pymupdf
+pypdf2
+
+# NLP
+nltk
+
+google-genai
+
+# Web framework
+fastapi
+uvicorn[standard]
+pydantic
+slowapi
+slowapi[redis]
+
+# Dashboard
+streamlit
+plotly
+
+# Monitoring
+psutil
+
+# Voice (text-only fallback — dependencies optional)
+# SpeechRecognition
+# pyttsx3
+# pyaudio
+
+# Environment
+python-dotenv
+
+# Testing
+pytest
+httpx
+
+# PDF generation for tests
+reportlab
+
+# Caching
+joblib
