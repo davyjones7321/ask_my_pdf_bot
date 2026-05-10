@@ -302,3 +302,18 @@ def test_fastapi_query(test_pdf_1):
     else:
         # Accept 500 if model isn't available — the pipeline structure is still valid
         assert resp.status_code in [200, 500]
+
+
+# ===== Test 8: Missing File Handling =====
+
+def test_pdf_extraction_missing_file():
+    """Test that extracting from a non-existent file raises FileNotFoundError or similar exception."""
+    from core.pdf_extractor import extract_with_metadata
+    
+    missing_file_path = "non_existent_file_12345.pdf"
+    
+    with pytest.raises(Exception) as exc_info:
+        extract_with_metadata(missing_file_path)
+    
+    # We just want to ensure it raises an exception rather than silently failing
+    assert exc_info.value is not None

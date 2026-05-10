@@ -192,6 +192,47 @@ class OllamaGenerator:
         }
 
 
+class GroqGenerator:
+    """Groq LLM backend (high-speed inference)."""
+
+    def __init__(self, model: str = "llama-3.3-70b-versatile"):
+        self.api_key = os.getenv("GROQ_API_KEY")
+        self.model = model
+        self.base_url = "https://api.groq.com/openai/v1/chat/completions"
+
+        if not self.api_key:
+            raise ValueError("GROQ_API_KEY not found. Set it in .env file.")
+
+    def generate(self, query: str, context_chunks: List[Dict]) -> Dict:
+        context = _format_context(context_chunks)
+        prompt = f"{RAG_SYSTEM_PROMPT}\n\n{RAG_USER_TEMPLATE.format(context=context, question=query)}"
+
+        try:
+            headers = {
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json"
+            }
+            payload = {
+                "model": self.model,
+                "messages": [
+                    {"role": "user", "content": prompt}
+                ],
+                "temperature": 0.3
+            }
+            r = requests.post(self.base_url, headers=headers, json=payload, timeout=60)
+            r.raise_for_status()
+            answer = r.json()["choices"][0]["message"]["content"].strip()
+        except Exception as e:
+            logger.error(f"Groq generation failed: {e}")
+            raise
+
+        return {
+            "answer": answer,
+            "sources": _extract_sources(context_chunks),
+            "model_used": f"groq ({self.model})"
+        }
+
+
 # Factory function
 def get_generator(model_choice: str = "gemini"):
     """
@@ -210,6 +251,8 @@ def get_generator(model_choice: str = "gemini"):
         return HuggingFaceGenerator()
     elif model_choice == "ollama":
         return OllamaGenerator()
+    elif model_choice == "groq":
+        return GroqGenerator()
     elif model_choice == "deepseek":
         raise ValueError("DeepSeek is no longer supported.")
     else:

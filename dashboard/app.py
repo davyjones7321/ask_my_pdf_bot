@@ -181,7 +181,7 @@ with st.sidebar:
     # Model selector
     model_choice = st.selectbox(
         "🤖 LLM Backend",
-        ["gemini", "huggingface", "ollama"],
+        ["gemini", "groq", "huggingface", "ollama"],
         index=0
     )
 
